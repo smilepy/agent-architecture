@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: claw-server
+  namespace: claw
+  labels:
+    app: claw-server
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: claw-server
+  template:
+    metadata:
+      labels:
+        app: claw-server
+    spec:
+      containers:
+        - name: claw-server
+          image: claw:latest
+          command: ["/bin/claw-server"]
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: claw-config
+            - secretRef:
+                name: claw-secrets
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: claw-config
+  namespace: claw
+data:
+  CLAW_MODEL: "claude-sonnet-4-5-20250929"
+  SESSION_STORAGE_BACKEND: "redis"
+  REDIS_ADDR: "redis:6379"
+  PORT: "8080"

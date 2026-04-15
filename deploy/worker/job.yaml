@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: claw-worker
+  namespace: claw
+spec:
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: claw-worker
+          image: claw:latest
+          command: ["/bin/claw-worker"]
+          envFrom:
+            - configMapRef:
+                name: claw-config
+            - secretRef:
+                name: claw-secrets
+          env:
+            - name: CLAW_TASK_JSON
+              value: '{"prompt":"your prompt here"}'
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "2000m"
+              memory: "1Gi"
